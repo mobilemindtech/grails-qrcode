@@ -1,12 +1,9 @@
 package grails.plugins.qrcode
 
-import grails.test.mixin.Mock
-import grails.test.mixin.TestFor
+import grails.testing.web.controllers.ControllerUnitTest
 import spock.lang.Specification
 
-@Mock(QrCodeService)
-@TestFor(QrcodeController)
-class QrcodeControllerTests extends Specification {
+class QrcodeControllerTests extends Specification implements ControllerUnitTest<QrcodeController> {
 
     void "test simple render"() {
         given:

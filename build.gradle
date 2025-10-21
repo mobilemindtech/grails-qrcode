@@ -1,143 +1,76 @@
 buildscript {
-    ext {
-        grailsVersion = project.grailsVersion
-    }
     repositories {
         mavenLocal()
-        jcenter()
-        maven { url 'https://repo.grails.org/grails/core' }
+        mavenCentral()
+        maven {
+            url = 'https://repo.grails.org/grails/restricted'
+        }
     }
-    dependencies {
-        classpath "org.grails:grails-gradle-plugin:$grailsVersion"
+    dependencies { // Not Published to Gradle Plugin Portal
+        classpath platform("org.apache.grails:grails-bom:$grailsVersion")
+        classpath "org.apache.grails:grails-data-hibernate5"
+        classpath "org.apache.grails:grails-gradle-plugins"
     }
 }
 
-version '0.9'
-group 'org.grails.plugins'
-
-apply plugin: 'org.grails.grails-plugin'
-
-if (version.endsWith('-SNAPSHOT')) {
-    apply plugin: 'maven-publish'
-    //apply plugin: 'maven'
-} else {
-    apply plugin: 'org.grails.grails-plugin-publish'
+plugins {
+    id "war"
+    id "idea"
+    id "eclipse"
+    id 'maven-publish'
+    id 'java-library'
 }
 
-ext {
-    grailsVersion = project.grailsVersion
-    gradleWrapperVersion = project.gradleWrapperVersion
-}
+// Not Published to Gradle Plugin Portal
+apply plugin: "org.apache.grails.gradle.grails-plugin"
+
+version "7.0.0"
+group "org.apache.grails"
 
 repositories {
+    mavenCentral()
     mavenLocal()
-    maven { url 'https://repo.grails.org/grails/core' }
-}
-
-dependencyManagement {
-    imports {
-        mavenBom "org.grails:grails-bom:$grailsVersion"
+    maven {
+        url = 'https://repo.grails.org/grails/restricted'
     }
-    applyMavenExclusions false
 }
 
 dependencies {
-    compile 'org.springframework.boot:spring-boot-starter-logging'
-    compile 'org.springframework.boot:spring-boot-autoconfigure'
-    compile 'org.grails:grails-core'
-    compile 'org.springframework.boot:spring-boot-starter-actuator'
-    compile 'org.springframework.boot:spring-boot-starter-tomcat'
-    compile 'org.grails:grails-dependencies'
+    profile "org.apache.grails.profiles:plugin"
+    implementation platform("org.apache.grails:grails-bom:$grailsVersion")
+    implementation "org.apache.grails:grails-cache"
+    implementation "org.apache.grails:grails-core"
+    implementation "org.apache.grails:grails-data-hibernate5"
+    implementation "org.apache.grails:grails-databinding"
+    implementation "org.apache.grails:grails-events"
+    implementation "org.apache.grails:grails-interceptors"
+    implementation "org.apache.grails:grails-logging"
+    implementation "org.apache.grails:grails-rest-transforms"
+    implementation "org.apache.grails:grails-services"
+    implementation "org.springframework.boot:spring-boot-autoconfigure"
+    implementation "org.springframework.boot:spring-boot-starter-logging"
+    implementation "org.springframework.boot:spring-boot-starter-validation"
+    console "org.apache.grails:grails-console"
+    testImplementation "org.apache.grails:grails-testing-support-datamapping"
+    testImplementation "org.apache.grails:grails-testing-support-web"
+    testImplementation "org.spockframework:spock-core"
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testImplementation "org.spockframework:spock-core"
 
-    compile 'ar.com.hjg:pngj:2.1.0'
-    compile 'com.google.zxing:core:3.2.0'
-
-    testCompile 'org.grails:grails-plugin-testing'
+    implementation 'ar.com.hjg:pngj:2.1.0'
+    implementation 'com.google.zxing:core:3.2.0'
 }
 
-task wrapper(type: Wrapper) {
-    gradleVersion = gradleWrapperVersion
+tasks.withType(Test) {
+    useJUnitPlatform()
 }
 
-if (version.endsWith('-SNAPSHOT')) {
-    publishing {
-        publications {
-            maven(MavenPublication) {
-                artifactId 'qrcode'
-                pom.withXml {
-                    def pomNode = asNode()
-                    pomNode.children().last() + {
-                        resolveStrategy = Closure.DELEGATE_FIRST
-                        name 'qrcode'
-                        description 'A plugin that allows you to create QR codes as part of your Grails application without the need for an external service'
-                        url 'https://github.com/goeh/grails-qrcode'
-                        scm {
-                            url 'https://github.com/goeh/grails-qrcode'
-                            connection 'scm:https://goeh@github.com/goeh/grails-qrcode.git'
-                            developerConnection 'scm:git://github.com/goeh/grails-qrcode.git'
-                        }
-                        licenses {
-                            license {
-                                name 'The Apache Software License, Version 2.0'
-                                url 'http://www.apache.org/license/LICENSE-2.0.txt'
-                                distribution 'repo'
-                            }
-                        }
-                        developers {
-                            developer {
-                                id 'goeh'
-                                name 'Goran Ehrsson'
-                                email 'goran@technipelago.se'
-                            }
-                        }
-                    }
+compileJava.options.release = 17
 
-                    pomNode.dependencyManagement.replaceNode {}
-
-                    // simply remove dependencies without a version
-                    // version-less dependencies are handled with dependencyManagement
-                    // see https://github.com/spring-gradle-plugins/dependency-management-plugin/issues/8 for more complete solutions
-                    pomNode.dependencies.dependency.findAll {
-                        it.version.text().isEmpty()
-                    }.each {
-                        it.replaceNode {}
-                    }
-
-                }
-                from components.java
-                artifact sourcesJar
-                artifact javadocJar
-                artifact source: "${sourceSets.main.output.classesDir}/META-INF/grails-plugin.xml",
-                        classifier: "plugin",
-                        extension: 'xml'
-            }
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from(components.java)
         }
-
-        repositories {
-            maven {
-                credentials {
-                    username System.getenv('ARTIFACTORY_USERNAME') ?: project.properties.get('artifactoryPublishUsername')
-                    password System.getenv('ARTIFACTORY_PASSWORD') ?: project.properties.get('artifactoryPublishPassword')
-                }
-                url System.getenv('ARTIFACTORY_URL') ?: project.properties.get('artifactoryPublishUrl')
-            }
-        }
-    }
-} else {
-    grailsPublish {
-        if(project.hasProperty('bintrayUser')) {
-            user = bintrayUser
-            key = bintrayKey
-            userOrg = bintrayOrg
-            repo = bintrayRepo
-        } else {
-            user = System.getenv('BINTRAY_USER')
-            key = System.getenv('BINTRAY_KEY')
-            userOrg = System.getenv('BINTRAY_ORG')
-            repo = System.getenv('BINTRAY_REPO')
-        }
-        githubSlug = 'goeh/grails-qrcode'
-        desc = "A plugin that allows you to create QR codes as part of your Grails application without the need for an external service"
-        license = 'Apache-2.0'
     }
 }

@@ -1,10 +1,9 @@
 package grails.plugins.qrcode
 
-import grails.test.mixin.TestFor
+import grails.testing.web.taglib.TagLibUnitTest
 import spock.lang.Specification
 
-@TestFor(QrcodeTagLib)
-class QrcodeTagLibTests extends Specification {
+class QrcodeTagLibTests extends Specification implements  TagLibUnitTest<QrcodeTagLib> {
 
     void "test url"() {
         expect:

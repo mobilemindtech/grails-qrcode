@@ -1,10 +1,16 @@
 package grails.plugins.qrcode
 
-import grails.test.mixin.TestFor
+import grails.testing.services.ServiceUnitTest
 import spock.lang.Specification
 
-@TestFor(QrCodeService)
-class QrCodeServiceTests extends Specification {
+import javax.imageio.IIOImage
+import javax.imageio.ImageIO
+import javax.imageio.ImageWriteParam
+import javax.imageio.ImageWriter
+import java.awt.image.BufferedImage
+
+
+class QrCodeServiceTests extends Specification implements  ServiceUnitTest<QrCodeService> {
 
     void "test simple render"() {
         when:
