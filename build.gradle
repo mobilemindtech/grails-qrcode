@@ -5,11 +5,14 @@ buildscript {
         maven {
             url = 'https://repo.grails.org/grails/restricted'
         }
+        maven {
+            // grails-gradle-plugins 8.0.0-M6 is not Gradle 9 compatible; fix only in snapshots
+            url = 'https://repository.apache.org/content/repositories/snapshots/'
+        }
     }
     dependencies { // Not Published to Gradle Plugin Portal
         classpath platform("org.apache.grails:grails-bom:$grailsVersion")
-        classpath "org.apache.grails:grails-data-hibernate5"
-        classpath "org.apache.grails:grails-gradle-plugins"
+        classpath "org.apache.grails:grails-gradle-plugins:8.0.0-SNAPSHOT"
     }
 }
 
@@ -24,8 +27,8 @@ plugins {
 // Not Published to Gradle Plugin Portal
 apply plugin: "org.apache.grails.gradle.grails-plugin"
 
-version "7.0.0"
-group "org.apache.grails"
+version = "8.0.0"
+group = "org.apache.grails"
 
 repositories {
     mavenCentral()
@@ -40,7 +43,6 @@ dependencies {
     implementation platform("org.apache.grails:grails-bom:$grailsVersion")
     implementation "org.apache.grails:grails-cache"
     implementation "org.apache.grails:grails-core"
-    implementation "org.apache.grails:grails-data-hibernate5"
     implementation "org.apache.grails:grails-databinding"
     implementation "org.apache.grails:grails-events"
     implementation "org.apache.grails:grails-interceptors"
@@ -65,7 +67,7 @@ tasks.withType(Test) {
     useJUnitPlatform()
 }
 
-compileJava.options.release = 17
+compileJava.options.release = 21
 
 publishing {
     publications {

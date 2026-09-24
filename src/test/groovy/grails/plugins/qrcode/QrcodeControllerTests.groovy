@@ -5,6 +5,10 @@ import spock.lang.Specification
 
 class QrcodeControllerTests extends Specification implements ControllerUnitTest<QrcodeController> {
 
+    Closure doWithSpring() {{ ->
+        qrCodeService(QrCodeService)
+    }}
+
     void "test simple render"() {
         given:
         controller.params.text = 'test'
